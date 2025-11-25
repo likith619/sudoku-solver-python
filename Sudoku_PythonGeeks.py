@@ -4,10 +4,17 @@ os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "1"
 import pygame
 
 WIDTH = 550
-Background_Color = (245, 251, 250)
 buffer = 5
 cell_size = 50
 
+# ------------------ DARK MODE COLORS ------------------
+Dark_Background = (30, 30, 30)        # near black
+Dark_Grid = (200, 200, 200)           # light gray lines
+Dark_Text = (255, 255, 255)           # white numbers
+Dark_Fixed_Text = (173, 216, 230)     # light blue for original clues
+Highlight_Color = (0, 255, 0)         # green for selected cell
+
+# ------------------ INITIAL BOARD ------------------
 grid_board = [
     [5, 3, 0, 0, 7, 0, 0, 0, 0],
     [6, 0, 0, 1, 9, 5, 0, 0, 0],
@@ -24,6 +31,7 @@ original_grid = [[grid_board[x][y] for y in range(9)] for x in range(9)]
 fixed_cells = [(r, c) for r in range(9) for c in range(9) if original_grid[r][c] != 0]
 selected_cell = None
 
+# ------------------ VALIDITY CHECK ------------------
 def isValid(place, number):
     row, col = place
     for i in range(9):
@@ -36,6 +44,7 @@ def isValid(place, number):
                 return False
     return True
 
+# ------------------ HINT SYSTEM ------------------
 def get_hint():
     for row in range(9):
         for col in range(9):
@@ -45,23 +54,24 @@ def get_hint():
                         return (row, col, num)
     return None
 
+# ------------------ DRAWING ------------------
 def draw_grid(window):
     for i in range(10):
         thickness = 4 if i % 3 == 0 else 2
-        pygame.draw.line(window, (0, 0, 0), (50 + i * cell_size, 50), (50 + i * cell_size, 500), thickness)
-        pygame.draw.line(window, (0, 0, 0), (50, 50 + i * cell_size), (500, 50 + i * cell_size), thickness)
+        pygame.draw.line(window, Dark_Grid, (50 + i * cell_size, 50), (50 + i * cell_size, 500), thickness)
+        pygame.draw.line(window, Dark_Grid, (50, 50 + i * cell_size), (500, 50 + i * cell_size), thickness)
 
 def draw_board(window, Font):
-    window.fill(Background_Color)
+    window.fill(Dark_Background)
     draw_grid(window)
     for i in range(9):
         for j in range(9):
             if grid_board[i][j] != 0:
-                color = (52, 31, 151) if original_grid[i][j] != 0 else (0, 0, 0)
+                color = Dark_Fixed_Text if original_grid[i][j] != 0 else Dark_Text
                 value = Font.render(str(grid_board[i][j]), True, color)
                 window.blit(value, ((j + 1) * cell_size + 15, (i + 1) * cell_size))
     if selected_cell:
-        pygame.draw.rect(window, (0, 255, 0), ((selected_cell[1] + 1) * cell_size, (selected_cell[0] + 1) * cell_size, cell_size, cell_size), 3)
+        pygame.draw.rect(window, Highlight_Color, ((selected_cell[1] + 1) * cell_size, (selected_cell[0] + 1) * cell_size, cell_size, cell_size), 3)
     pygame.display.update()
 
 # ------------------ AUTO SOLVER ------------------
@@ -76,8 +86,8 @@ def auto_solver(window, Font):
                     for k in range(1, 10):
                         if isValid((i, j), k):
                             grid_board[i][j] = k
-                            pygame.draw.rect(window, Background_Color, ((j+1)*cell_size + buffer, (i+1)*cell_size+ buffer, cell_size -2*buffer , cell_size - 2*buffer))
-                            value = Font.render(str(k), True, (0,0,0))
+                            pygame.draw.rect(window, Dark_Background, ((j+1)*cell_size + buffer, (i+1)*cell_size+ buffer, cell_size -2*buffer , cell_size - 2*buffer))
+                            value = Font.render(str(k), True, Dark_Text)
                             window.blit(value, ((j+1)*cell_size +15,(i+1)*cell_size))
                             pygame.display.update()
                             pygame.time.delay(50)
@@ -85,7 +95,7 @@ def auto_solver(window, Font):
                             if solving[0]:
                                 return
                             grid_board[i][j] = 0
-                            pygame.draw.rect(window, Background_Color, ((j+1)*cell_size + buffer, (i+1)*cell_size+ buffer, cell_size -2*buffer , cell_size - 2*buffer))
+                            pygame.draw.rect(window, Dark_Background, ((j+1)*cell_size + buffer, (i+1)*cell_size+ buffer, cell_size -2*buffer , cell_size - 2*buffer))
                             pygame.display.update()
                     return
         solving[0] = True
@@ -135,10 +145,10 @@ def manual_mode(window, Font):
 
 # ------------------ MENU ------------------
 def menu(window, Font):
-    window.fill((200, 200, 200))
-    title = Font.render("Sudoku Menu", True, (0,0,0))
-    manual_text = Font.render("Press M for Manual Mode", True, (0,0,0))
-    auto_text = Font.render("Press A for Auto Solver", True, (0,0,0))
+    window.fill(Dark_Background)
+    title = Font.render("Sudoku Menu", True, Dark_Text)
+    manual_text = Font.render("Press M for Manual Mode", True, Dark_Text)
+    auto_text = Font.render("Press A for Auto Solver", True, Dark_Text)
     window.blit(title, (150, 150))
     window.blit(manual_text, (100, 250))
     window.blit(auto_text, (100, 300))
@@ -159,7 +169,7 @@ def menu(window, Font):
 def main():
     pygame.init()
     window = pygame.display.set_mode((WIDTH, WIDTH))
-    pygame.display.set_caption("Sudoku Menu")
+    pygame.display.set_caption("Sudoku Dark Mode")
     Font = pygame.font.SysFont('Comic Sans MS', 35)
 
     mode = menu(window, Font)
