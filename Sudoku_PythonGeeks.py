@@ -74,6 +74,16 @@ def draw_board(window, Font):
         pygame.draw.rect(window, Highlight_Color, ((selected_cell[1] + 1) * cell_size, (selected_cell[0] + 1) * cell_size, cell_size, cell_size), 3)
     pygame.display.update()
 
+# ------------------ STATUS BAR ------------------
+def draw_status_bar(window, Font, mode):
+    pygame.draw.rect(window, Dark_Background, (0, WIDTH, WIDTH, 40))  # bar area
+    hint = get_hint()
+    hint_text = "Hint Available" if hint else "No Hint"
+    status = f"Mode: {mode}    |    {hint_text}"
+    label = Font.render(status, True, Dark_Text)
+    window.blit(label, (20, WIDTH + 5))
+    pygame.display.update()
+
 # ------------------ AUTO SOLVER ------------------
 def auto_solver(window, Font):
     global grid_board
@@ -101,6 +111,7 @@ def auto_solver(window, Font):
         solving[0] = True
 
     draw_board(window, Font)
+    draw_status_bar(window, Font, "Auto")
     solve()
 
     # Keep window open after solving
@@ -114,6 +125,7 @@ def auto_solver(window, Font):
 def manual_mode(window, Font):
     global selected_cell
     draw_board(window, Font)
+    draw_status_bar(window, Font, "Manual")
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -125,15 +137,18 @@ def manual_mode(window, Font):
                 if 0 <= x < 9 and 0 <= y < 9:
                     selected_cell = (y, x)
                     draw_board(window, Font)
+                    draw_status_bar(window, Font, "Manual")
             elif event.type == pygame.KEYDOWN:
                 if selected_cell:
                     row, col = selected_cell
                     if event.unicode in '123456789' and (row, col) not in fixed_cells:
                         grid_board[row][col] = int(event.unicode)
                         draw_board(window, Font)
+                        draw_status_bar(window, Font, "Manual")
                     elif (event.key == pygame.K_BACKSPACE or event.unicode == '0') and (row, col) not in fixed_cells:
                         grid_board[row][col] = 0
                         draw_board(window, Font)
+                        draw_status_bar(window, Font, "Manual")
                     elif event.key == pygame.K_h:
                         hint = get_hint()
                         if hint:
@@ -142,6 +157,7 @@ def manual_mode(window, Font):
                                 grid_board[r][c] = num
                                 print(f"Hint: Place {num} at ({r+1}, {c+1})")
                                 draw_board(window, Font)
+                                draw_status_bar(window, Font, "Manual")
 
 # ------------------ MENU ------------------
 def menu(window, Font):
@@ -168,14 +184,6 @@ def menu(window, Font):
 # ------------------ MAIN ------------------
 def main():
     pygame.init()
-    window = pygame.display.set_mode((WIDTH, WIDTH))
-    pygame.display.set_caption("Sudoku Dark Mode")
-    Font = pygame.font.SysFont('Comic Sans MS', 35)
-
-    mode = menu(window, Font)
-    if mode == "manual":
-        manual_mode(window, Font)
-    elif mode == "auto":
-        auto_solver(window, Font)
-
-main()
+    window = pygame.display.set_mode((WIDTH, WIDTH + 40))  # extra space for status bar
+    pygame.display.set_caption("Sudoku Dark Mode + Status Bar")
+    Font = pygame.font.SysFont
